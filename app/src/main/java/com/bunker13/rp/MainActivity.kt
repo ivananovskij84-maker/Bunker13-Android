@@ -27,7 +27,7 @@ class MainActivity : Activity() {
             mediaPlaybackRequiresUserGesture = false
             allowFileAccess = true
             allowContentAccess = true
-            cacheMode = WebSettings.LOAD_DEFAULT
+            cacheMode = WebSettings.LOAD_NO_CACHE
             setSupportZoom(false)
             builtInZoomControls = false
             displayZoomControls = false
@@ -51,7 +51,7 @@ class MainActivity : Activity() {
 
         if (savedInstanceState == null) {
             // Load the current game from GitHub so game-content updates arrive without reinstalling the APK.
-            webView.loadUrl("https://raw.githubusercontent.com/ivananovskij84-maker/Bunker13-Android./main/index.html")
+            webView.loadUrl("https://cdn.jsdelivr.net/gh/ivananovskij84-maker/Bunker13-Android.@main/index.html")
         } else {
             webView.restoreState(savedInstanceState)
         }
