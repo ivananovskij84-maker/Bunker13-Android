@@ -3,7 +3,6 @@ package com.bunker13.rp
 import android.app.Activity
 import android.os.Bundle
 import android.webkit.WebChromeClient
-import android.webkit.WebResourceRequest
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import android.webkit.WebSettings
@@ -12,7 +11,6 @@ import android.view.WindowManager
 
 class MainActivity : Activity() {
     private lateinit var webView: WebView
-    private var offlineFallbackUsed = false
 
     @Suppress("SetJavaScriptEnabled")
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -32,26 +30,15 @@ class MainActivity : Activity() {
             builtInZoomControls = false
             displayZoomControls = false
         }
-        webView.webViewClient = object : WebViewClient() {
-            override fun onReceivedError(
-                view: WebView,
-                request: WebResourceRequest,
-                error: android.webkit.WebResourceError
-            ) {
-                super.onReceivedError(view, request, error)
-                if (request.isForMainFrame && !offlineFallbackUsed) {
-                    offlineFallbackUsed = true
-                    view.loadUrl("file:///android_asset/index.html")
-                }
-            }
-        }
+        webView.webViewClient = WebViewClient()
         webView.webChromeClient = WebChromeClient()
         webView.overScrollMode = View.OVER_SCROLL_NEVER
         setContentView(webView)
 
         if (savedInstanceState == null) {
-            // Load the current game from GitHub so game-content updates arrive without reinstalling the APK.
-            webView.loadUrl("https://cdn.jsdelivr.net/gh/ivananovskij84-maker/Bunker13-Android.@main/index.html")
+            // Always launch the bundled HTML game. This prevents WebView/CDN responses
+            // from being displayed as plain source text instead of a rendered page.
+            webView.loadUrl("file:///android_asset/index.html")
         } else {
             webView.restoreState(savedInstanceState)
         }
