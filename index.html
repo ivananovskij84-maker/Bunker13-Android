@@ -1443,8 +1443,8 @@ const _worldInteractBase=worldInteract;worldInteract=function(){const before=wor
  function lvl(){return Number(personalBunker.level||1)}
  function notify(t){const el=$('b13-unlock-toast');if(!el)return;el.textContent=t;el.classList.add('show');setTimeout(()=>el.classList.remove('show'),2800)}
  function addCampaignXP(n){personalBunker.xp=(personalBunker.xp||0)+n;const need=lvl()*100;while(personalBunker.xp>=need){personalBunker.xp-=need;personalBunker.level++;notify('НОВЫЙ УРОВЕНЬ БУНКЕРА: '+personalBunker.level); }savePersonalBunker();renderPersonalBunker();}
+ window.addEventListener('b13-car-purchased',()=>{P.case=true;savePersonalBunker();updatePanel();});
  function tasks(){
-  window.addEventListener('b13-car-purchased',()=>{P.case=true;savePersonalBunker();updatePanel();});
   return [
    {id:'generator',title:'Запусти энергоблок',desc:'Улучши генератор в разделе «Бункер». Это даст XP и подготовит убежище.',done:P.generator,tab:'residents',button:'К генератору'},
    {id:'case',title:'Познакомься с автосалоном',desc:'Посмотри каталог машин и выбери автомобиль по фиксированной цене. Покупка не случайная.',done:P.case,tab:'cases',button:'К автосалону'},
