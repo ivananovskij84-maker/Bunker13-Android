@@ -1,4 +1,4 @@
-name: Build Bunker13 Android APK
+name: Build Garage Legends Android APK
 
 on:
   push:
@@ -91,3 +91,44 @@ jobs:
           body: "APK подписан постоянным ключом; обновления должны сохранять совместимость подписи."
           files: release/Bunker13.apk
           make_latest: true
+
+  preview:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+        with:
+          packages: platform-tools platforms;android-35 build-tools;35.0.0
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+
+      - name: Package game
+        run: |
+          mkdir -p app/src/main/assets
+          cp index.html app/src/main/assets/index.html
+          cp index.html app/src/main/assets/offline.html
+
+      - name: Build installable preview APK
+        run: |
+          gradle --no-daemon assembleDebug
+          mkdir -p release
+          cp app/build/outputs/apk/debug/app-debug.apk release/GarageLegends-Preview.apk
+
+      - name: Upload preview APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: GarageLegends-Preview-APK
+          path: release/GarageLegends-Preview.apk
+          if-no-files-found: error
