@@ -45,22 +45,23 @@ jobs:
         run: |
           test -n "$BUNKER13_SIGNING_CONFIG" || { echo "::error::Missing BUNKER13_SIGNING_CONFIG"; exit 1; }
           python3 - <<'PY'
-          import base64, json, os
-          config = json.loads(os.environ["BUNKER13_SIGNING_CONFIG"])
-          required = ("keystore_base64", "store_password", "key_alias", "key_password")
-          missing = [key for key in required if not isinstance(config.get(key), str) or not config[key]]
-          if missing:
-              raise SystemExit("Signing config is missing: " + ", ".join(missing))
-          keystore = base64.b64decode(config["keystore_base64"], validate=True)
-          if not keystore:
-              raise SystemExit("Decoded keystore is empty")
+          import base64, os
+          lines = os.environ["BUNKER13_SIGNING_CONFIG"].splitlines()
+          if len(lines) != 4:
+              raise SystemExit("Signing secret must contain exactly four lines")
+          keystore = base64.b64decode(lines[0], validate=True)
+          store_password = base64.b64decode(lines[1], validate=True).decode()
+          key_alias = lines[2]
+          key_password = base64.b64decode(lines[3], validate=True).decode()
+          if not keystore or not store_password or not key_alias or not key_password:
+              raise SystemExit("Signing secret contains an empty required value")
           os.makedirs("app/build/release-signing", exist_ok=True)
           with open("app/build/release-signing/release.keystore", "wb") as f:
               f.write(keystore)
           with open(os.environ["GITHUB_ENV"], "a", encoding="utf-8") as env:
-              env.write("ANDROID_KEYSTORE_PASSWORD=" + config["store_password"] + "\\n")
-              env.write("ANDROID_KEY_ALIAS=" + config["key_alias"] + "\\n")
-              env.write("ANDROID_KEY_PASSWORD=" + config["key_password"] + "\\n")
+              env.write("ANDROID_KEYSTORE_PASSWORD=" + store_password + "\\n")
+              env.write("ANDROID_KEY_ALIAS=" + key_alias + "\\n")
+              env.write("ANDROID_KEY_PASSWORD=" + key_password + "\\n")
           PY
 
       - name: Package the actual game locally
