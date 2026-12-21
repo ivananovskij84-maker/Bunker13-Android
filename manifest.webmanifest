@@ -1,20 +1,13 @@
 {
-  "name": "Бункер №13 — RP",
-  "short_name": "Бункер №13",
-  "description": "Развивай убежище, помогай жителям и восстанавливай комплекс.",
+  "name": "GARAGE LEGENDS — Симулятор коллекционера",
+  "short_name": "GARAGE LEGENDS",
+  "description": "Собирай редкие автомобили, реставрируй классику и создавай собственный автомобильный музей.",
   "lang": "ru",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#0c0e11",
-  "theme_color": "#101820",
-  "icons": [
-    {
-      "src": "./icon.svg",
-      "sizes": "any",
-      "type": "image/svg+xml",
-      "purpose": "any maskable"
-    }
-  ]
+  "background_color": "#090e15",
+  "theme_color": "#090e15",
+  "icons": [{"src":"./icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any maskable"}]
 }
