@@ -19,7 +19,6 @@ import android.webkit.WebSettings
 import android.view.View
 import android.view.WindowManager
 import android.widget.Toast
-import androidx.core.content.FileProvider
 import org.json.JSONObject
 import java.net.HttpURLConnection
 import java.net.URL
