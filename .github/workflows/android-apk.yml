@@ -39,20 +39,29 @@ jobs:
         with:
           gradle-version: '8.9'
 
-      - name: Verify permanent signing secrets
+      - name: Load one protected signing secret
         env:
-          KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
-          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
-          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
-          KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+          BUNKER13_SIGNING_CONFIG: ${{ secrets.BUNKER13_SIGNING_CONFIG }}
         run: |
-          test -n "$KEYSTORE_B64" || { echo "::error::Missing ANDROID_KEYSTORE_BASE64"; exit 1; }
-          test -n "$KEYSTORE_PASSWORD" || { echo "::error::Missing ANDROID_KEYSTORE_PASSWORD"; exit 1; }
-          test -n "$KEY_ALIAS" || { echo "::error::Missing ANDROID_KEY_ALIAS"; exit 1; }
-          test -n "$KEY_PASSWORD" || { echo "::error::Missing ANDROID_KEY_PASSWORD"; exit 1; }
-          mkdir -p app/build/release-signing
-          printf '%s' "$KEYSTORE_B64" | base64 --decode > app/build/release-signing/release.keystore
-          test -s app/build/release-signing/release.keystore
+          test -n "$BUNKER13_SIGNING_CONFIG" || { echo "::error::Missing BUNKER13_SIGNING_CONFIG"; exit 1; }
+          python3 - <<'PY'
+          import base64, json, os
+          config = json.loads(os.environ["BUNKER13_SIGNING_CONFIG"])
+          required = ("keystore_base64", "store_password", "key_alias", "key_password")
+          missing = [key for key in required if not isinstance(config.get(key), str) or not config[key]]
+          if missing:
+              raise SystemExit("Signing config is missing: " + ", ".join(missing))
+          keystore = base64.b64decode(config["keystore_base64"], validate=True)
+          if not keystore:
+              raise SystemExit("Decoded keystore is empty")
+          os.makedirs("app/build/release-signing", exist_ok=True)
+          with open("app/build/release-signing/release.keystore", "wb") as f:
+              f.write(keystore)
+          with open(os.environ["GITHUB_ENV"], "a", encoding="utf-8") as env:
+              env.write("ANDROID_KEYSTORE_PASSWORD=" + config["store_password"] + "\\n")
+              env.write("ANDROID_KEY_ALIAS=" + config["key_alias"] + "\\n")
+              env.write("ANDROID_KEY_PASSWORD=" + config["key_password"] + "\\n")
+          PY
 
       - name: Package the actual game locally
         run: |
