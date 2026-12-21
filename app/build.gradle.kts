@@ -6,6 +6,7 @@ plugins {
 val releaseStoreFile = layout.buildDirectory.file("release-signing/release.keystore").get().asFile
 val releaseStorePassword = System.getenv("ANDROID_KEYSTORE_PASSWORD")
 val releaseKeyAlias = System.getenv("ANDROID_KEY_ALIAS")
+val releaseKeyPassword = System.getenv("ANDROID_KEY_PASSWORD")
 
 android {
     namespace = "com.bunker13.rp"
@@ -25,8 +26,7 @@ android {
             storeFile = releaseStoreFile
             storePassword = releaseStorePassword
             keyAlias = releaseKeyAlias
-            // The keystore was created with one password for both store and key.
-            keyPassword = releaseStorePassword
+            keyPassword = releaseKeyPassword
         }
     }
 
