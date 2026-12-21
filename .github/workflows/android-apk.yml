@@ -63,6 +63,6 @@ jobs:
         with:
           tag_name: v1.0.${{ github.run_number }}
           name: Bunker13 v1.0.${{ github.run_number }}
-          body: Исправлен запуск Android: игра теперь загружается из локальных ресурсов APK, без обязательного сетевого загрузчика.
+          body: "Исправлен запуск Android: игра теперь загружается из локальных ресурсов APK, без обязательного сетевого загрузчика."
           files: release/Bunker13.apk
           make_latest: true
