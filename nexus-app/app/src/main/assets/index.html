@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><meta name="theme-color" content="#090d19"><title>NEXUS</title>
+<style>
+:root{color-scheme:dark;--bg:#090d19;--panel:#111a2d;--line:#25334e;--muted:#8e9bb4;--cyan:#69e0ff;--violet:#9a83ff}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 80% 0%,#1c2850 0,transparent 45%),var(--bg);color:#f4f7ff;font:15px system-ui,-apple-system,sans-serif;padding:22px 17px 38px}
+header{display:flex;justify-content:space-between;align-items:center;margin:8px 2px 24px}.logo{font-size:25px;font-weight:900;letter-spacing:3px}.logo span{color:var(--cyan)}.pill{font-size:11px;color:var(--cyan);border:1px solid #35546a;border-radius:20px;padding:6px 10px}
+h1{font-size:27px;line-height:1.12;margin:0 0 8px}.sub{color:var(--muted);margin-bottom:22px}.hero{background:linear-gradient(130deg,#1d3151,#171c38 65%,#28204c);border:1px solid #3b4c70;border-radius:23px;padding:20px;margin-bottom:20px;box-shadow:0 18px 45px #0005}.hero small{color:#a8c9e6}.hero strong{display:block;font-size:22px;margin:7px 0}.hero p{color:#c0cbe0;margin:0;line-height:1.5}
+.section{display:flex;justify-content:space-between;align-items:center;margin:24px 2px 12px}.section b{font-size:17px}.section small{color:var(--muted)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:11px}.tile{background:linear-gradient(145deg,#151f34,#101727);border:1px solid var(--line);border-radius:18px;padding:16px;min-height:118px;color:inherit;text-align:left}.tile:active{transform:scale(.98)}.ico{font-size:24px}.tile b{display:block;margin:9px 0 4px}.tile small{color:var(--muted);line-height:1.35}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:15px;margin-bottom:12px}.row{display:flex;gap:8px}.row input{flex:1;min-width:0}input,textarea{width:100%;background:#0b1221;color:white;border:1px solid #30405e;border-radius:12px;padding:12px;font:inherit}button{background:linear-gradient(110deg,#53cfee,#8b85ff);border:0;border-radius:12px;padding:11px 15px;color:#07111f;font-weight:800;font:inherit}button.secondary{background:#202d45;color:#dce8ff;border:1px solid #3a4b68}button.danger{background:#472839;color:#ffdce6}.item{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid #27334a}.item:last-child{border:0}.item span{flex:1;overflow-wrap:anywhere}.done{text-decoration:line-through;color:#74829b}
+.hidden{display:none}.back{margin-bottom:16px}.timer{font-size:46px;font-weight:800;text-align:center;letter-spacing:2px;margin:18px}.muted{color:var(--muted)}.note{min-height:130px;resize:vertical}.foot{text-align:center;color:#60708b;font-size:11px;margin-top:28px}
+</style></head><body>
+<header><div class="logo">NE<span>X</span>US</div><div class="pill">PERSONAL HUB · 1.0</div></header>
+<main id="home"><h1>Твой центр<br>полезных инструментов</h1><div class="sub">Всё важное — в одном месте.</div>
+<div class="hero"><small>РАБОЧЕЕ ПРОСТРАНСТВО</small><strong>Меньше хаоса. Больше контроля.</strong><p>Задачи, заметки и инструменты. Данные сохраняются на этом устройстве.</p></div>
+<div class="section"><b>Модули</b><small id="count">4 доступны</small></div>
+<div class="grid">
+<button class="tile" onclick="openModule('tasks')"><span class="ico">☑️</span><b>Задачи</b><small>Планы и список дел</small></button>
+<button class="tile" onclick="openModule('notes')"><span class="ico">📝</span><b>Заметки</b><small>Идеи и быстрые записи</small></button>
+<button class="tile" onclick="openModule('timer')"><span class="ico">⏱️</span><b>Фокус-таймер</b><small>Работа и перерывы</small></button>
+<button class="tile" onclick="openModule('calc')"><span class="ico">🧮</span><b>Калькулятор</b><small>Быстрые вычисления</small></button>
+</div>
+<div class="section"><b>Расширение</b><small>Архитектура модулей</small></div>
+<div class="panel"><b>Центр модулей</b><p class="muted">Новые функции будут подключаться отдельными модулями, не затрагивая остальные разделы.</p><button class="secondary" onclick="alert('Каталог модулей появится в следующем обновлении.')">Открыть каталог</button></div>
+</main>
+<section id="module" class="hidden"><button class="secondary back" onclick="goHome()">← Главная</button><h1 id="mtitle"></h1><div class="sub" id="mdesc"></div><div id="body"></div></section>
+<div class="foot">NEXUS · Независимое приложение · Данные хранятся локально</div>
+<script>
+const $=id=>document.getElementById(id);let activeTimer=null,remaining=25*60;
+function openModule(m){$('home').classList.add('hidden');$('module').classList.remove('hidden');const titles={tasks:'Мои задачи',notes:'Заметки',timer:'Фокус-таймер',calc:'Калькулятор'};const desc={tasks:'Добавляй дела и отмечай выполненное.',notes:'Твои записи сохраняются автоматически.',timer:'25 минут концентрации и короткий отдых.',calc:'Простые вычисления без лишнего.'};$('mtitle').textContent=titles[m];$('mdesc').textContent=desc[m];const b=$('body');b.innerHTML='';
+if(m==='tasks'){b.innerHTML='<div class="panel"><div class="row"><input id="taskInput" placeholder="Например: закончить проект"><button onclick="addTask()">Добавить</button></div></div><div class="panel" id="taskList"></div>';renderTasks();}
+if(m==='notes'){b.innerHTML='<div class="panel"><textarea class="note" id="notesText" placeholder="Запиши свою идею..."></textarea><p class="muted" id="saved">Сохраняется автоматически</p></div>'; $('notesText').value=localStorage.nexusNotes||'';$('notesText').oninput=e=>{localStorage.nexusNotes=e.target.value;$('saved').textContent='Сохранено на устройстве ✓'};}
+if(m==='timer'){b.innerHTML='<div class="panel"><div class="timer" id="clock">25:00</div><div class="row"><button onclick="startTimer()">Старт</button><button class="secondary" onclick="pauseTimer()">Пауза</button><button class="secondary" onclick="resetTimer()">Сброс</button></div><p class="muted">Таймер работает, пока приложение открыто.</p></div>';updateClock();}
+if(m==='calc'){b.innerHTML='<div class="panel"><input id="expr" inputmode="decimal" placeholder="Например: (125 + 75) / 2"><button style="width:100%;margin-top:10px" onclick="calculate()">Посчитать</button><h2 id="answer">Результат появится здесь</h2><small class="muted">Поддерживаются +, −, ×, ÷ и скобки.</small></div>';}
+}
+function goHome(){pauseTimer();$('module').classList.add('hidden');$('home').classList.remove('hidden')}
+function getTasks(){try{return JSON.parse(localStorage.nexusTasks||'[]')}catch(e){return[]}}
+function saveTasks(a){localStorage.nexusTasks=JSON.stringify(a);renderTasks()}
+function addTask(){let v=$('taskInput').value.trim();if(!v)return;let a=getTasks();a.unshift({id:Date.now(),text:v,done:false});$('taskInput').value='';saveTasks(a)}
+function renderTasks(){let el=$('taskList');if(!el)return;let a=getTasks();el.innerHTML=a.length?a.map(t=>'<div class="item"><input style="width:20px" type="checkbox" '+(t.done?'checked':'')+' onchange="toggleTask('+t.id+')"><span class="'+(t.done?'done':'')+'">'+escapeHtml(t.text)+'</span><button class="danger" onclick="deleteTask('+t.id+')">×</button></div>').join():'<p class="muted">Пока задач нет.</p>'}
+function toggleTask(id){let a=getTasks();a=a.map(t=>t.id===id?{...t,done:!t.done}:t);saveTasks(a)}
+function deleteTask(id){saveTasks(getTasks().filter(t=>t.id!==id))}
+function escapeHtml(s){return s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function updateClock(){let m=Math.floor(remaining/60),s=remaining%60;$('clock').textContent=String(m).padStart(2,'0')+':'+String(s).padStart(2,'0')}
+function startTimer(){if(activeTimer)return;activeTimer=setInterval(()=>{remaining--;updateClock();if(remaining<=0){pauseTimer();if(navigator.vibrate)navigator.vibrate([200,100,200]);alert('Время фокуса завершено! Сделай небольшой перерыв.')}},1000)}
+function pauseTimer(){if(activeTimer){clearInterval(activeTimer);activeTimer=null}}
+function resetTimer(){pauseTimer();remaining=25*60;updateClock()}
+function calculate(){let v=$('expr').value.trim();if(!/^[0-9+*/().%\s-]+$/.test(v)){ $('answer').textContent='Проверь выражение';return}try{let r=Function('"use strict";return ('+v+')')();$('answer').textContent=Number.isFinite(r)?'Результат: '+r:'Невозможно вычислить'}catch(e){$('answer').textContent='Ошибка в выражении'}}
+</script></body></html>
