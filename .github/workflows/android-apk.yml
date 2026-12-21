@@ -59,9 +59,9 @@ jobs:
           with open("app/build/release-signing/release.keystore", "wb") as f:
               f.write(keystore)
           with open(os.environ["GITHUB_ENV"], "a", encoding="utf-8") as env:
-              env.write("ANDROID_KEYSTORE_PASSWORD=" + store_password + "\\n")
-              env.write("ANDROID_KEY_ALIAS=" + key_alias + "\\n")
-              env.write("ANDROID_KEY_PASSWORD=" + key_password + "\\n")
+              env.write("ANDROID_KEYSTORE_PASSWORD=" + store_password + "\n")
+              env.write("ANDROID_KEY_ALIAS=" + key_alias + "\n")
+              env.write("ANDROID_KEY_PASSWORD=" + key_password + "\n")
           PY
 
       - name: Package the actual game locally
@@ -71,10 +71,6 @@ jobs:
           cp index.html app/src/main/assets/offline.html
 
       - name: Build permanently signed release APK
-        env:
-          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
-          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
-          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: |
           gradle --no-daemon assembleRelease
           mkdir -p release
