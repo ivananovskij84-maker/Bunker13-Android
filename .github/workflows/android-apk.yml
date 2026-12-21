@@ -1,9 +1,11 @@
-name: Build Bunker13 Android shell
+name: Build Bunker13 Android APK
 
 on:
   push:
     branches: [ main ]
     paths:
+      - 'index.html'
+      - 'assets/**'
       - 'app/**'
       - 'build.gradle.kts'
       - 'settings.gradle.kts'
@@ -37,11 +39,11 @@ jobs:
         with:
           gradle-version: '8.9'
 
-      - name: Prepare bundled fallback and remote loader
+      - name: Package the actual game locally
         run: |
           mkdir -p app/src/main/assets
+          cp index.html app/src/main/assets/index.html
           cp index.html app/src/main/assets/offline.html
-          cp remote-loader.html app/src/main/assets/index.html
 
       - name: Build Android APK
         run: |
@@ -56,11 +58,11 @@ jobs:
           path: release/Bunker13.apk
           if-no-files-found: error
 
-      - name: Publish latest APK release
+      - name: Publish APK release
         uses: softprops/action-gh-release@v2
         with:
           tag_name: v1.0.${{ github.run_number }}
           name: Bunker13 v1.0.${{ github.run_number }}
-          body: APK-оболочка Bunker13. Игровой контент обновляется отдельно через GitHub без пересборки APK.
+          body: Исправлен запуск Android: игра теперь загружается из локальных ресурсов APK, без обязательного сетевого загрузчика.
           files: release/Bunker13.apk
           make_latest: true
