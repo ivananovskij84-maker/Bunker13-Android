@@ -1,8 +1,14 @@
-name: Build Bunker13 APK
+name: Build Bunker13 Android shell
 
 on:
   push:
     branches: [ main ]
+    paths:
+      - 'app/**'
+      - 'build.gradle.kts'
+      - 'settings.gradle.kts'
+      - 'gradle.properties'
+      - '.github/workflows/android-apk.yml'
   workflow_dispatch:
 
 permissions:
@@ -31,32 +37,17 @@ jobs:
         with:
           gradle-version: '8.9'
 
-      - name: Prepare Android Web assets
+      - name: Prepare bundled fallback and remote loader
         run: |
           mkdir -p app/src/main/assets
-          cp index.html app/src/main/assets/index.html
+          cp index.html app/src/main/assets/offline.html
+          cp remote-loader.html app/src/main/assets/index.html
 
-      - name: Decode permanent release keystore
-        env:
-          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+      - name: Build Android APK
         run: |
-          test -n "$ANDROID_KEYSTORE_BASE64" || (echo "Missing ANDROID_KEYSTORE_BASE64 secret" && exit 1)
-          mkdir -p app/build/release-signing
-          echo "$ANDROID_KEYSTORE_BASE64" | base64 --decode > app/build/release-signing/release.keystore
-          test -s app/build/release-signing/release.keystore
-
-      - name: Build signed release APK
-        env:
-          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
-          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
-          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
-        run: |
-          test -n "$ANDROID_KEYSTORE_PASSWORD" || (echo "Missing ANDROID_KEYSTORE_PASSWORD secret" && exit 1)
-          test -n "$ANDROID_KEY_ALIAS" || (echo "Missing ANDROID_KEY_ALIAS secret" && exit 1)
-          test -n "$ANDROID_KEY_PASSWORD" || (echo "Missing ANDROID_KEY_PASSWORD secret" && exit 1)
-          gradle --no-daemon assembleRelease
+          gradle --no-daemon assembleDebug
           mkdir -p release
-          cp app/build/outputs/apk/release/app-release.apk release/Bunker13.apk
+          cp app/build/outputs/apk/debug/app-debug.apk release/Bunker13.apk
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
@@ -70,6 +61,6 @@ jobs:
         with:
           tag_name: v1.0.${{ github.run_number }}
           name: Bunker13 v1.0.${{ github.run_number }}
-          body: Автоматическая сборка Bunker13 с постоянной подписью APK.
+          body: APK-оболочка Bunker13. Игровой контент обновляется отдельно через GitHub без пересборки APK.
           files: release/Bunker13.apk
           make_latest: true
