@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+  <meta name="theme-color" content="#101820">
+  <title>Бункер №13</title>
+  <style>
+    html,body{margin:0;width:100%;height:100%;background:#0c0e11;color:#e6ecf2;font:16px system-ui,sans-serif}
+    body{display:grid;place-items:center}
+    #status{padding:24px;text-align:center;color:#aab6c4}
+    #status b{display:block;color:#f0a830;font-size:22px;margin-bottom:8px}
+  </style>
+</head>
+<body>
+  <div id="status"><b>Бункер №13</b>Загрузка игры…</div>
+  <script>
+  (function () {
+    "use strict";
+    var remote = "https://raw.githubusercontent.com/ivananovskij84-maker/Bunker13-Android/main/index.html";
+    var cacheKey = "bunker13_remote_html_v1";
+    var status = document.getElementById("status");
+
+    function render(html) {
+      if (!html || typeof html !== "string" || html.indexOf("<html") === -1) return false;
+      var base = '<base href="https://raw.githubusercontent.com/ivananovskij84-maker/Bunker13-Android/main/">';
+      if (/<head[^>]*>/i.test(html)) html = html.replace(/<head([^>]*)>/i, "<head$1>" + base);
+      else return false;
+      document.open();
+      document.write(html);
+      document.close();
+      return true;
+    }
+
+    fetch(remote + "?v=" + Date.now(), { cache: "no-store" })
+      .then(function (response) {
+        if (!response.ok) throw new Error("HTTP " + response.status);
+        return response.text();
+      })
+      .then(function (html) {
+        try { localStorage.setItem(cacheKey, html); } catch (_) {}
+        if (!render(html)) throw new Error("Invalid game document");
+      })
+      .catch(function () {
+        var cached = "";
+        try { cached = localStorage.getItem(cacheKey) || ""; } catch (_) {}
+        if (cached && render(cached)) return;
+        window.location.replace("file:///android_asset/offline.html");
+      });
+  })();
+  </script>
+</body>
+</html>
